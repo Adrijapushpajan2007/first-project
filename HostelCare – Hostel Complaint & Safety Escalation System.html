@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HostelCare – Complaint & Safety Escalation System</title>
+<meta name="claude:search" content="A hostel complaint management website. Residents log issues with location context, the system sets a priority and routes it to the right authority with a service-level timer. Safety hazards trigger an automatic escalation ladder up to emergency services. Includes a live ticket tracker and a table of the system's shortcomings with fixes. Similar to a helpdesk or incident-management tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f4;--surface:#fff;--ink:#13222f;--muted:#566674;--line:#d3dce2;--navy:#13304a;--on-navy:#fff;--p0:#c8321c;--p0bg:#fde7e2;--p1:#b8620a;--p1bg:#fdeed9;--p2:#1f5f99;--p2bg:#e0eefa;--p3:#4d6070;--p3bg:#e8edf0;--ok:#1d7a4a;--okbg:#dff3e7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a24;--surface:#16262f;--ink:#e6eef3;--muted:#9cb0be;--line:#2a3d4a;--navy:#0a3a5c;--p0:#ff6a52;--p0bg:#43201b;--p1:#f0a050;--p1bg:#3d2c16;--p2:#6db3f0;--p2bg:#15303f;--p3:#a9bac6;--p3bg:#22333e;--ok:#5fd193;--okbg:#17372a}}
+:root[data-theme="dark"]{--bg:#0e1a24;--surface:#16262f;--ink:#e6eef3;--muted:#9cb0be;--line:#2a3d4a;--navy:#0a3a5c;--p0:#ff6a52;--p0bg:#43201b;--p1:#f0a050;--p1bg:#3d2c16;--p2:#6db3f0;--p2bg:#15303f;--p3:#a9bac6;--p3bg:#22333e;--ok:#5fd193;--okbg:#17372a}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:var(--on-navy);padding-top:env(safe-area-inset-top,0px)}
+header .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none}
+nav{display:flex;gap:18px;margin-left:auto;font-size:14px}
+nav a{text-decoration:none;opacity:.85}nav a:hover{opacity:1;text-decoration:underline}
+button,.btn{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+.sos{background:var(--p0);color:#fff;border-color:transparent;font-weight:800;white-space:nowrap}
+.sos:hover{filter:brightness(1.1)}
+h1{font-size:clamp(32px,5.4vw,56px);line-height:1.04;letter-spacing:-.025em;margin:0 0 16px;font-weight:800;font-stretch:90%}
+h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em;margin:0 0 6px;font-weight:750}
+section{padding:56px 0 8px}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 24px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;padding:48px 0 16px;align-items:start}
+.hero p{max-width:52ch;color:var(--muted);font-size:18px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.cta .sos{padding:13px 20px;font-size:17px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.ladder{list-style:none;margin:0;padding:0}
+.ladder li{position:relative;padding:0 0 18px 34px;color:var(--muted)}
+.ladder li::before{content:"";position:absolute;left:8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--line)}
+.ladder li::after{content:"";position:absolute;left:14px;top:22px;bottom:-2px;width:2px;background:var(--line)}
+.ladder li:last-child{padding-bottom:0}.ladder li:last-child::after{display:none}
+.ladder b{display:block;color:var(--ink)}
+.ladder li.on{color:var(--ink)}.ladder li.on::before{background:var(--p0);box-shadow:0 0 0 5px var(--p0bg)}
+.ladder li.cur::before{animation:pulse 1s infinite}
+.ladder.ack li.on::before{background:var(--ok);box-shadow:0 0 0 5px var(--okbg);animation:none}
+@keyframes pulse{50%{box-shadow:0 0 0 9px transparent}}
+@media (prefers-reduced-motion:reduce){.ladder li.cur::before{animation:none}html{scroll-behavior:auto}}
+.status{font-size:14px;margin:0 0 14px;padding:8px 12px;border-radius:8px;background:var(--p3bg);color:var(--ink)}
+.status.hot{background:var(--p0bg);color:var(--p0);font-weight:700}.status.good{background:var(--okbg);color:var(--ok);font-weight:700}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+label{display:block;font-size:14px;font-weight:650;margin-bottom:4px}
+input[type=text],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.f{margin-bottom:14px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500}.chk input{width:18px;height:18px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:800}
+.P0{background:var(--p0bg);color:var(--p0)}.P1{background:var(--p1bg);color:var(--p1)}.P2{background:var(--p2bg);color:var(--p2)}.P3{background:var(--p3bg);color:var(--p3)}
+dl{margin:0}dt{font-size:13px;color:var(--muted);margin-top:12px}dd{margin:2px 0 0;font-weight:650}
+.why{font-size:13px;color:var(--muted);font-weight:400}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools .clock{margin-left:auto;font-size:13px;color:var(--muted)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.hot td{background:var(--p0bg)}
+.sla{font-variant-numeric:tabular-nums;font-weight:700}.sla.late{color:var(--p0)}.sla.amber{color:var(--p1)}.sla.green{color:var(--ok)}
+td button{padding:5px 10px;font-size:13px;margin:0 4px 4px 0}
+.small{font-size:13px;color:var(--muted)}
+.sl td:first-child{font-weight:700;width:30%}
+dialog{border:0;border-radius:14px;padding:22px;max-width:420px;width:calc(100% - 32px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(5,15,25,.6)}
+footer{margin-top:56px;background:var(--navy);color:var(--on-navy);padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:14px}
+footer p{margin:4px 0;opacity:.9}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:50;max-width:90%}
+.toast[hidden]{display:none}
+@media (max-width:820px){.hero,.grid2{grid-template-columns:1fr}nav{display:none}header .wrap{justify-content:space-between}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#top">HostelCare</a>
+  <nav aria-label="Sections"><a href="#report">Report an issue</a><a href="#tickets">Track tickets</a><a href="#escalation">Escalation rules</a><a href="#limits">Shortcomings & fixes</a></nav>
+  <button class="sos" id="sosBtn" type="button">Report emergency</button>
+</div></header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Report it once. The right person is told, and the clock starts.</h1>
+      <p>Every complaint is logged with its exact location, given a priority, sent to the authority responsible and timed. Safety hazards keep escalating, level by level, until someone takes ownership.</p>
+      <div class="cta">
+        <button class="sos" type="button" id="sosBtn2">Report emergency</button>
+        <a class="btn" href="#report">Log a complaint</a>
+        <button type="button" id="drillBtn">Run an escalation drill</button>
+      </div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2 style="font-size:20px">Safety escalation, live</h2>
+      <p class="status" id="ladderStatus">No open hazard. Run a drill to watch the ladder climb.</p>
+      <ol class="ladder" id="ladder"></ol>
+    </div>
+  </div>
+
+  <section id="report">
+    <h2>1. Log a complaint with full context</h2>
+    <p class="lead">Location, category and description are captured together. Priority and authority update as you type.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="f"><label class="chk"><input type="checkbox" id="anon"> Report anonymously (for harassment and ragging)</label></div>
+        <div class="row">
+          <div><label for="sid">Student ID</label><input type="text" id="sid" placeholder="e.g. 21CS104" autocomplete="off"></div>
+          <div><label for="hostel">Hostel</label><select id="hostel"><option>Kaveri Hostel</option><option>Godavari Hostel</option><option>Narmada Hostel</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="block">Block</label><input type="text" id="block" placeholder="B"></div>
+          <div><label for="floor">Floor</label><input type="text" id="floor" placeholder="2"></div>
+          <div><label for="room">Room</label><input type="text" id="room" placeholder="214"></div>
+        </div>
+        <div class="f"><label for="loc">Exact location</label><input type="text" id="loc" placeholder="e.g. Corridor near stairwell, socket by the water cooler"></div>
+        <div class="f"><label for="cat">Category</label>
+          <select id="cat">
+            <option>Electrical</option><option>Water & plumbing</option><option>Lift & structure</option><option>Furniture & fixtures</option><option>Wi‑Fi</option><option>Mess & food</option><option>Cleanliness</option><option>Harassment / ragging</option><option>Safety hazard</option><option>Other</option>
+          </select></div>
+        <div class="f"><label for="desc">What is wrong?</label><textarea id="desc" placeholder="Describe the issue. Words like smoke, sparks, gas or crack raise the priority automatically."></textarea></div>
+        <div class="f"><label for="photo">Photo or video (optional)</label><input type="file" id="photo" accept="image/*,video/*"></div>
+        <div class="f" id="dangerRow" hidden><label class="chk"><input type="checkbox" id="danger"> Is anyone in immediate danger? Tick if yes.</label></div>
+        <button class="sos" type="button" id="submitBtn" style="background:var(--navy)">Submit complaint</button>
+        <span class="small" id="formMsg" style="margin-left:10px"></span>
+      </div>
+      <div class="card" aria-live="polite">
+        <h2 style="font-size:20px">What happens next</h2>
+        <dl>
+          <dt>Priority</dt><dd id="pvPri"></dd>
+          <dt>Sent to</dt><dd id="pvAuth"></dd>
+          <dt>Must be acknowledged within</dt><dd id="pvAck"></dd>
+          <dt>Must be resolved within</dt><dd id="pvRes"></dd>
+          <dt>Why this priority</dt><dd class="why" id="pvWhy"></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="tickets">
+    <h2>2. Prioritised queue with live deadlines</h2>
+    <p class="lead">Authorities see the most urgent tickets first. Colours show how close each ticket is to breaching its deadline.</p>
+    <div class="tools">
+      <label for="flt" style="margin:0">Show</label>
+      <select id="flt" style="width:auto"><option value="all">All tickets</option><option value="P0">Safety hazards (P0)</option><option value="open">Open only</option><option value="late">Overdue only</option></select>
+      <span class="clock" id="clock"></span>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Ticket</th><th>Priority</th><th>Issue and location</th><th>Routed to</th><th>Status</th><th>Deadline</th><th>Action</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <p class="small">Demo clock: one second here equals one minute in real operation, so you can see deadlines and escalation happen.</p>
+  </section>
+
+  <section id="escalation">
+    <h2>3. Priority levels and deadlines</h2>
+    <p class="lead">Priority also rises automatically with repeat complaints, the number of residents affected and the age of the ticket. Three similar reports in one block within 24 hours become a safety hazard.</p>
+    <div class="tbl"><table style="min-width:640px">
+      <thead><tr><th>Level</th><th>Examples</th><th>Told</th><th>Acknowledge</th><th>Resolve</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip P0">P0 Safety</span></td><td>Fire, sparking wires, gas leak, cracks, flooding near electricals, assault, ragging, medical emergency, intruder, unsafe drinking water</td><td>Warden, security, on-call maintenance, chief warden</td><td>5 min</td><td>Contained in 1 hour</td></tr>
+        <tr><td><span class="chip P1">P1 Urgent</span></td><td>No water or power, broken lift, blocked toilet, broken lock</td><td>Maintenance supervisor, warden</td><td>1 hour</td><td>24 hours</td></tr>
+        <tr><td><span class="chip P2">P2 Standard</span></td><td>Furniture, fans, lights, Wi‑Fi, mess</td><td>Relevant department</td><td>8 hours</td><td>3 days</td></tr>
+        <tr><td><span class="chip P3">P3 Low</span></td><td>Painting, cosmetic repairs, suggestions</td><td>Department queue</td><td>24 hours</td><td>7 days</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lead" style="margin-top:16px">A safety ticket cannot be closed without a safety officer’s sign-off after an inspection. Rooms or corridors can be marked unsafe, which warns residents and blocks room allocation.</p>
+  </section>
+
+  <section id="limits">
+    <h2>4. Shortcomings and how the system handles them</h2>
+    <p class="lead">No system is perfect. These are the known weak points and the fix built in for each.</p>
+    <div class="tbl"><table class="sl" style="min-width:600px">
+      <thead><tr><th>Shortcoming</th><th>Solution</th></tr></thead>
+      <tbody>
+        <tr><td>False emergencies cause alert fatigue</td><td>A confirmation step, warden reclassification, misuse tracking and warnings for repeat offenders.</td></tr>
+        <tr><td>Poor internet or no smartphone</td><td>SMS, WhatsApp and missed-call reporting, plus a physical emergency phone at the warden’s desk.</td></tr>
+        <tr><td>Staff miss or ignore alerts</td><td>Push, SMS and voice calls together, mandatory acknowledgement and automatic escalation up the hierarchy.</td></tr>
+        <tr><td>System downtime in an emergency</td><td>Redundant servers, a heartbeat monitor that alerts if the escalation engine stops, offline numbers posted in every block and regular drills.</td></tr>
+        <tr><td>Fear of retaliation</td><td>Anonymous reports routed to the anti-ragging committee with restricted visibility.</td></tr>
+        <tr><td>Wrong priority from the rules</td><td>Human review of P0 and P1 tickets, and residents can raise a priority but never lower it.</td></tr>
+        <tr><td>Tickets closed without a real fix</td><td>Photo proof, student confirmation, automatic reopening on dispute and reopen-rate reports per technician.</td></tr>
+        <tr><td>Delays from parts or budget</td><td>“Waiting for parts” status with a date, a temporary workaround and escalation of procurement delays.</td></tr>
+        <tr><td>Privacy and data misuse</td><td>Role-based access, minimal data, retention limits and audit logs.</td></tr>
+        <tr><td>Low adoption by staff</td><td>Simple screens, training, and a rule that every complaint must be logged here.</td></tr>
+        <tr><td>One warden is a single point of failure</td><td>Shift rosters, backup contacts and automatic delegation during leave.</td></tr>
+        <tr><td>Cost of voice and SMS alerts</td><td>Voice calls only for P0. Lower priorities use push notifications.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>If the website is down:</b> call the warden’s desk or security desk numbers posted in every block, or dial <b>112</b>.</p>
+  <p>Fallback reporting: SMS or WhatsApp the hostel helpline, or give a missed call to the complaint number.</p>
+</div></footer>
+
+<dialog id="dlg">
+  <h2 style="font-size:22px;color:var(--p0)">Emergency alert</h2>
+  <p class="small">Only the location is needed. The warden, security and on-call technician are alerted at once.</p>
+  <div class="f"><label for="eh">Hostel</label><select id="eh"><option>Kaveri Hostel</option><option>Godavari Hostel</option><option>Narmada Hostel</option></select></div>
+  <div class="f"><label for="el">Block, floor and room or place</label><input type="text" id="el" placeholder="e.g. Block B, 2nd floor, near stairs"></div>
+  <div class="f"><label for="et">What is happening?</label><select id="et"><option>Fire or smoke</option><option>Medical emergency</option><option>Assault or harassment</option><option>Gas leak</option><option>Electric shock or sparking</option><option>Intruder</option><option>Other danger</option></select></div>
+  <div style="display:flex;gap:10px"><button class="sos" type="button" id="sendE">Send emergency alert</button><button type="button" id="closeE">Cancel</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const SLA={P0:{ack:5,res:60,n:"Safety hazard"},P1:{ack:60,res:1440,n:"Urgent"},P2:{ack:480,res:4320,n:"Standard"},P3:{ack:1440,res:10080,n:"Low"}};
+const AUTH={"Electrical":"Electrical supervisor, warden","Water & plumbing":"Plumbing supervisor, warden","Lift & structure":"Estate engineer, maintenance supervisor","Furniture & fixtures":"Carpenter, maintenance","Wi‑Fi":"IT cell","Mess & food":"Mess manager, mess committee","Cleanliness":"Housekeeping supervisor","Harassment / ragging":"Anti-ragging committee (confidential), warden","Safety hazard":"Warden, security desk, on-call technician, chief warden","Other":"Warden"};
+const BASE={"Electrical":"P2","Water & plumbing":"P2","Lift & structure":"P1","Furniture & fixtures":"P2","Wi‑Fi":"P2","Mess & food":"P2","Cleanliness":"P3","Harassment / ragging":"P0","Safety hazard":"P0","Other":"P3"};
+const P0W=/\b(fire|smoke|spark\w*|shock\w*|gas|collapse\w*|crack\w*|snake|harass\w*|ragging|unconscious|assault\w*|intruder|contaminat\w*|flood\w*|burning|short.?circuit|bleeding|faint\w*)\b/i;
+const P1W=/\b(no water|no power|no electricity|power cut|blocked|broken lock|lift (is )?(stuck|broken|not)|stuck|leak\w*|overflow\w*)\b/i;
+const P3W=/\b(paint\w*|cosmetic|suggest\w*|scratch\w*)\b/i;
+const RANK={P0:0,P1:1,P2:2,P3:3};
+let now=0,seq=1040,tickets=[],drillId=null;
+function classify(cat,text){
+  let p=BASE[cat],why="Category “"+cat+"” starts at "+p+".";
+  const m=text.match(P0W);
+  if(m&&p!=="P0"){p="P0";why="The word “"+m[0]+"” is a safety keyword, so it goes to the safety fast-lane."}
+  else if(p==="P0"&&m){why="Safety category, and the word “"+m[0]+"” confirms it."}
+  else if(p==="P0"){why="This category is always treated as a safety matter."}
+  else if(P1W.test(text)&&RANK[p]>1){p="P1";why="Loss of an essential service raises it to Urgent."}
+  else if(P3W.test(text)&&cat==="Other"){p="P3";why="Cosmetic or suggestion wording keeps it Low."}
+  return{p,why};
+}
+function fmt(m){m=Math.round(Math.abs(m));if(m<60)return m+" min";const h=Math.floor(m/60),r=m%60;if(h<48)return h+"h"+(r?" "+r+"m":"");const d=Math.floor(h/24);return d+"d "+(h%24)+"h"}
+function authFor(cat,p){return p==="P0"&&cat!=="Harassment / ragging"?AUTH["Safety hazard"]:AUTH[cat]}
+function preview(){
+  const cat=$("#cat").value,txt=$("#desc").value+" "+$("#loc").value,c=classify(cat,txt),s=SLA[c.p];
+  $("#pvPri").innerHTML='<span class="chip '+c.p+'">'+c.p+" "+s.n+"</span>";
+  $("#pvAuth").textContent=authFor(cat,c.p);
+  $("#pvAck").textContent=fmt(s.ack);$("#pvRes").textContent=c.p==="P0"?fmt(s.res)+" to contain":fmt(s.res);
+  $("#pvWhy").textContent=c.why;$("#dangerRow").hidden=c.p!=="P0";
+}
+function addTicket(o){const t=Object.assign({id:"HC-"+(++seq),created:now,status:"New",ackAt:null,signed:false},o);tickets.unshift(t);return t}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3500)}
+$("#submitBtn").onclick=()=>{
+  const desc=$("#desc").value.trim(),loc=$("#loc").value.trim();
+  const room=[$("#block").value&&"Block "+$("#block").value,$("#floor").value&&"Floor "+$("#floor").value,$("#room").value&&"Room "+$("#room").value].filter(Boolean).join(", ");
+  if(!desc||(!loc&&!room)){$("#formMsg").textContent="Add a description and a location (room or exact place).";return}
+  $("#formMsg").textContent="";
+  const cat=$("#cat").value,c=classify(cat,desc+" "+loc);
+  const t=addTicket({p:c.p,cat,desc,loc:$("#hostel").value+(room?", "+room:"")+(loc?" – "+loc:""),who:$("#anon").checked?"Anonymous":($("#sid").value||"Resident"),to:authFor(cat,c.p),photo:$("#photo").files[0]?.name||""});
+  toast(t.id+" logged as "+t.p+". "+(c.p==="P0"?"Safety alerts sent now.":"Routed to "+t.to+"."));
+  $("#desc").value="";$("#loc").value="";preview();render();
+  document.getElementById("tickets").scrollIntoView();
+};
+const dlg=$("#dlg");
+function openE(){dlg.showModal()}
+$("#sosBtn").onclick=openE;$("#sosBtn2").onclick=openE;$("#closeE").onclick=()=>dlg.close();
+$("#sendE").onclick=()=>{
+  const t=addTicket({p:"P0",cat:"Safety hazard",desc:"EMERGENCY: "+$("#et").value,loc:$("#eh").value+" – "+($("#el").value||"location not given"),who:"Resident",to:AUTH["Safety hazard"],photo:""});
+  dlg.close();toast(t.id+": emergency alert sent to warden, security and on-call technician.");render();
+};
+$("#drillBtn").onclick=()=>{const t=addTicket({p:"P0",cat:"Safety hazard",desc:"DRILL: sparking socket in corridor",loc:"Kaveri Hostel – Block B, Floor 2",who:"Drill",to:AUTH["Safety hazard"],photo:""});drillId=t.id;toast("Drill started. Watch the ladder climb every 5 minutes.");render()};
+function level(t){const e=now-t.created;return e>=15?4:e>=10?3:e>=5?2:1}
+const RUNGS=[["0 min","Push, SMS and voice call","Warden, security desk, on-call technician"],["5 min, no acknowledgement","Alerts repeat","Chief warden and hostel administrator added"],["10 min","Escalated to leadership","Principal, dean or registrar, and the secondary on-call"],["15 min","Emergency services prompt","Warden gets a one-tap call to 112 with location and summary pre-filled"],["Ongoing","Alerts repeat every 5 minutes","Until someone acknowledges and takes ownership"]];
+function renderLadder(){
+  const open=tickets.filter(t=>t.p==="P0"&&t.status==="New").sort((a,b)=>b.created-a.created)[0];
+  const last=tickets.find(t=>t.p==="P0"&&t.status!=="New"&&now-t.ackAt<12);
+  const L=$("#ladder"),S=$("#ladderStatus");let lv=0,ack=false;
+  if(open){lv=level(open);S.className="status hot";S.textContent=open.id+" unacknowledged for "+fmt(now-open.created)+". Escalation level "+lv+"."}
+  else if(last){const e=last.ackAt-last.created;lv=e>=15?4:e>=10?3:e>=5?2:1;ack=true;S.className="status good";S.textContent=last.id+" acknowledged after "+fmt(last.ackAt-last.created)+". Alerts stopped."}
+  else{S.className="status";S.textContent="No open hazard. Run a drill to watch the ladder climb."}
+  L.className="ladder"+(ack?" ack":"");
+  L.innerHTML=RUNGS.map((r,i)=>{const on=lv>0&&(i<lv||(lv===4&&i===4));const cur=!ack&&on&&(i===lv-1||(lv===4&&i===4));return '<li class="'+(on?"on":"")+(cur?" cur":"")+'"><b>'+r[0]+": "+r[1]+"</b>"+r[2]+"</li>"}).join("");
+}
+function sla(t){
+  if(t.status==="Closed")return'<span class="sla green">Done</span>';
+  if(t.status==="Resolved")return'<span class="sla green">Awaiting resident check</span>';
+  const s=SLA[t.p],el=now-t.created,acked=t.status!=="New",lim=acked?s.res:s.ack,left=lim-el,tag=acked?"to resolve":"to acknowledge";
+  if(left<0)return'<span class="sla late">Overdue by '+fmt(-left)+" ("+tag.replace("to ","")+")</span>";
+  return'<span class="sla '+(left<lim*.25?"amber":"green")+'">'+fmt(left)+" "+tag+"</span>";
+}
+function render(){
+  $("#clock").textContent="Demo clock: "+fmt(now)+" elapsed";
+  const f=$("#flt").value;
+  let list=tickets.slice().sort((a,b)=>RANK[a.p]-RANK[b.p]||a.created-b.created);
+  if(f==="P0")list=list.filter(t=>t.p==="P0");
+  if(f==="open")list=list.filter(t=>t.status!=="Closed");
+  if(f==="late")list=list.filter(t=>t.status!=="Closed"&&t.status!=="Resolved"&&now-t.created>(t.status==="New"?SLA[t.p].ack:SLA[t.p].res));
+  $("#tb").innerHTML=list.length?list.map(t=>{
+    const hot=t.p==="P0"&&t.status==="New";
+    let act="";
+    if(t.status==="New")act='<button data-a="ack" data-i="'+t.id+'">Acknowledge</button>';
+    else if(t.status==="Acknowledged")act='<button data-a="work" data-i="'+t.id+'">Start work</button>';
+    else if(t.status==="In progress")act='<button data-a="res" data-i="'+t.id+'">'+(t.p==="P0"?"Safety officer sign-off and resolve":"Resolve with proof")+"</button>";
+    else if(t.status==="Resolved")act='<button data-a="ok" data-i="'+t.id+'">Resident confirms fixed</button><button data-a="re" data-i="'+t.id+'">Reopen</button>';
+    const esc=hot?'<div class="small" style="color:var(--p0);font-weight:700">Escalation level '+level(t)+" of 4</div>":"";
+    return'<tr class="'+(hot?"hot":"")+'"><td><b>'+t.id+'</b><div class="small">'+t.who+"</div></td><td><span class='chip "+t.p+"'>"+t.p+"</span></td><td>"+esc.replace(/^/,"")+t.desc+'<div class="small">'+t.loc+(t.photo?" · photo attached":"")+"</div></td><td>"+t.to+"</td><td>"+t.status+"</td><td>"+sla(t)+"</td><td>"+act+"</td></tr>";
+  }).join(""):'<tr><td colspan="7">No tickets match. Log one above or change the filter.</td></tr>';
+  renderLadder();
+}
+$("#tb").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const t=tickets.find(x=>x.id===b.dataset.i),a=b.dataset.a;
+  if(a==="ack"){t.status="Acknowledged";t.ackAt=now;toast(t.id+" acknowledged. Escalation stopped.")}
+  else if(a==="work")t.status="In progress";
+  else if(a==="res"){t.status="Resolved";toast(t.id+(t.p==="P0"?" signed off after inspection checklist.":" resolved with proof.")+" Waiting for resident to confirm.")}
+  else if(a==="ok"){t.status="Closed"}
+  else if(a==="re"){t.status="New";t.created=now;t.ackAt=null;toast(t.id+" reopened and re-timed.")}
+  render();
+};
+["cat","desc","loc"].forEach(i=>{$("#"+i).addEventListener("input",preview);$("#"+i).addEventListener("change",preview)});
+$("#flt").onchange=render;
+// seed tickets, created in the "past" so deadlines are already running
+[["P1","Lift & structure","Lift stuck between floors 1 and 2","Narmada Hostel – Block A","Estate engineer, maintenance supervisor",-40,"New"],
+ ["P2","Wi‑Fi","Wi‑Fi down on 3rd floor since morning","Godavari Hostel – Block C, Floor 3","IT cell",-200,"In progress"],
+ ["P2","Furniture & fixtures","Broken study table, Room 118","Kaveri Hostel – Block A, Room 118","Carpenter, maintenance",-300,"Acknowledged"],
+ ["P3","Other","Request to repaint common room","Kaveri Hostel – Common room","Warden",-900,"New"]].forEach(s=>{
+  const t=addTicket({p:s[0],cat:s[1],desc:s[2],loc:s[3],to:s[4],who:"Resident",photo:""});t.created=s[5];t.status=s[6];if(s[6]!=="New")t.ackAt=s[5]+20;
+});
+preview();render();
+setInterval(()=>{now++;render()},1000);
+</script>
+</body>
+</html>
